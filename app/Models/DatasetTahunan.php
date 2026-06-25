@@ -29,6 +29,11 @@ class DatasetTahunan extends Model
         return $this->belongsTo(DatasetTemplate::class, 'dataset_template_id');
     }
 
+    public function datasetIsis()
+    {
+        return $this->hasMany(DatasetIsi::class);
+    }
+
     public function uploader()
     {
         return $this->belongsTo(User::class, 'uploaded_by');
@@ -42,5 +47,10 @@ class DatasetTahunan extends Model
     public function rows()
     {
         return $this->hasMany(DatasetIsi::class, 'dataset_tahunan_id');
+    }
+
+    public function datasetTemplate()
+    {
+        return $this->belongsTo(DatasetTemplate::class);
     }
 }

@@ -7,6 +7,9 @@ use App\Http\Controllers\SuperAdmin\DinasController;
 use App\Http\Controllers\SuperAdmin\UserAdminController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\SuperAdmin\DatasetTemplateController;
+use App\Http\Controllers\Admin\DatasetTemplateAdmin;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DatasetTahunanController;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -20,20 +23,9 @@ Route::get('/', function () {
     return view('welcome');
 })->name('welcome');
 
-// // Smart Redirect setelah login
-// Route::get('/dashboard', function () {
-//     $user = Auth::user();
-    
-//     if ($user->role === 'super_admin') {
-//         return redirect()->route('super-admin.dashboard');
-//     } elseif ($user->role === 'admin') {
-//         return redirect()->route('admin.dashboard');
-//     }
-    
-//     return redirect()->route('dashboard');
-// })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware(['auth', 'role:super_admin'])->group(function () {
+Route::middleware(['auth', 'role:super_admin'])
+    ->group(function () {
 
     Route::get('/super-admin',[DashboardController::class, 'index'])->name('super-admin.dashboard');
     Route::patch('super-admin/admin/{admin}/toggle-status',[UserAdminController::class, 'toggleStatus'])->name('admin.toggle-status');
@@ -47,25 +39,25 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
 
 
 
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
 
-    Route::get('/admin', function () {
-        return 'Dashboard Admin Dinas';})->name('admin.dashboard');
+    Route::get('/',[AdminDashboardController::class, 'index'])->name('dashboard');
 
-        // Logout khusus Admin
-    Route::get('/admin/logout', function () {
-        Auth::logout();
+    Route::get('/dataset-template',[DatasetTemplateAdmin::class, 'index'])->name('dataset-template.index');
+    Route::get('/dataset-template/{datasetTemplate}/download',[DatasetTemplateAdmin::class, 'download'])->name('dataset-template.download');
+    Route::get('/upload-data',[DatasetTahunanController::class, 'create'])->name('upload-data.create');
+    Route::post('/upload-data',[DatasetTahunanController::class, 'store'])->name('upload-data.store');
+    Route::get('/data-tahunan',[DatasetTahunanController::class, 'index'])->name('dataset-tahunan.index');
+
+    Route::get('/dataset-tahunan/{datasetTahunan}/download',[DatasetTahunanController::class, 'download'])->name('dataset-tahunan.download');
+    
+    Route::get('/logout', function () 
+        {Auth::logout();
         request()->session()->invalidate();
         request()->session()->regenerateToken();
-        return redirect('/');
-    })->name('admin.logout');
 
-    Route::post('/admin/logout', function () {
-        Auth::logout();
-        request()->session()->invalidate();
-        request()->session()->regenerateToken();
-        return redirect('/');
-    });
+        return redirect('/');})->name('logout');
+
 });
 
 Route::middleware('auth')->group(function () {
