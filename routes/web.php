@@ -10,6 +10,10 @@ use App\Http\Controllers\SuperAdmin\DatasetTemplateController;
 use App\Http\Controllers\Admin\DatasetTemplateAdmin;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DatasetTahunanController;
+use App\Http\Controllers\SuperAdmin\DatasetTahunanController as SuperAdminDatasetTahunanController;
+use App\Http\Controllers\SuperAdmin\MonitoringController;
+use App\Http\Controllers\Admin\ChartConfigController;
+use App\Http\Controllers\PublicController;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -23,6 +27,8 @@ Route::get('/', function () {
     return view('welcome');
 })->name('welcome');
 
+Route::get('/statistik', [PublicController::class, 'index'])->name('public.index');
+Route::get('/dataset/{datasetTahunan}',[PublicController::class, 'show'])->name('public.dataset.show');
 
 Route::middleware(['auth', 'role:super_admin'])
     ->group(function () {
@@ -35,6 +41,13 @@ Route::middleware(['auth', 'role:super_admin'])
 
     Route::resource('super-admin/dataset-template',DatasetTemplateController::class);
     Route::get('super-admin/dataset-template/{datasetTemplate}/download',[DatasetTemplateController::class, 'download'])->name('dataset-template.download');
+    Route::get('super-admin/dataset-tahunan',[SuperAdminDatasetTahunanController::class, 'index'])->name('dataset-tahunan.index');
+    Route::get('super-admin/dataset-tahunan/{datasetTahunan}',[SuperAdminDatasetTahunanController::class, 'show'])->name('dataset-tahunan.show');
+    Route::patch('super-admin/dataset-tahunan/{datasetTahunan}/approve',[SuperAdminDatasetTahunanController::class, 'approve'])->name('dataset-tahunan.approve');
+    Route::patch('super-admin/dataset-tahunan/{datasetTahunan}/reject',[SuperAdminDatasetTahunanController::class, 'reject'])->name('dataset-tahunan.reject');
+
+    Route::patch('super-admin/dataset-tahunan/{datasetTahunan}/publish',[SuperAdminDatasetTahunanController::class, 'publish'])->name('dataset-tahunan.publish');
+    Route::get('/monitoring',[MonitoringController::class, 'index'])->name('monitoring.index');
 });
 
 
@@ -50,6 +63,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/data-tahunan',[DatasetTahunanController::class, 'index'])->name('dataset-tahunan.index');
 
     Route::get('/dataset-tahunan/{datasetTahunan}/download',[DatasetTahunanController::class, 'download'])->name('dataset-tahunan.download');
+    Route::get('/dataset-tahunan/{datasetTahunan}',[DatasetTahunanController::class, 'show'])->name('dataset-tahunan.show');
+    Route::delete('/dataset-tahunan/{datasetTahunan}',[DatasetTahunanController::class, 'destroy'])->name('dataset-tahunan.destroy');
+    
+    Route::get('chart-config/{datasetTemplate}/create',[ChartConfigController::class,'create'])->name('chart-config.create');
+    Route::resource('chart-config',ChartConfigController::class)->only([
+        'index',
+        'store',
+        'edit',
+        'update'
+    ]);
     
     Route::get('/logout', function () 
         {Auth::logout();

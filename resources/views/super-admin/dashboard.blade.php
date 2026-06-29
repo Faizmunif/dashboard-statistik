@@ -12,7 +12,7 @@
             </h3>
 
             <p class="text-3xl font-bold">
-                0
+                {{ $totalDinas }}
             </p>
         </div>
 
@@ -22,7 +22,7 @@
             </h3>
 
             <p class="text-3xl font-bold">
-                0
+                {{ $totalDataset }}
             </p>
         </div>
 
@@ -32,7 +32,7 @@
             </h3>
 
             <p class="text-3xl font-bold">
-                0
+                {{$pendingApproval}}
             </p>
         </div>
 
@@ -42,7 +42,7 @@
             </h3>
 
             <p class="text-3xl font-bold">
-                0
+                {{$totalDownload}}
             </p>
         </div>
 

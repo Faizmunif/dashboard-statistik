@@ -11,8 +11,10 @@
 
 <div class="flex min-h-screen">
 
-    {{-- Sidebar --}}
-    <aside class="w-64 bg-slate-800 text-white">
+    <!-- Sidebar -->
+    <aside
+        class="w-64 bg-slate-800 text-white fixed left-0 top-0 h-screen overflow-y-auto"
+    >
 
         <div class="p-6 border-b border-slate-700">
             <h2 class="text-xl font-bold">
@@ -58,8 +60,8 @@
                     Visualisasi
                 </p>
 
-                <a href="#"
-                   class="block px-4 py-2 rounded text-slate-400 cursor-not-allowed">
+                <a href="{{ route('admin.chart-config.index') }}"
+                   class="block px-4 py-2 rounded hover:bg-slate-700">
                     Konfigurasi Chart
                 </a>
             </div>
@@ -78,7 +80,7 @@
     </aside>
 
     {{-- Content --}}
-    <main class="flex-1">
+    <main class="flex-1 ml-64">
 
         <div class="bg-white shadow-sm px-8 py-4">
 
@@ -104,5 +106,73 @@
 
 </div>
 
+{{-- SweetAlert2 --}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@if(session('success'))
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    Swal.fire({
+
+        icon: 'success',
+
+        title: 'Berhasil',
+
+        text: @json(session('success')),
+
+        timer: 2200,
+
+        timerProgressBar: true,
+
+        showConfirmButton: false,
+
+    });
+
+});
+</script>
+@endif
+
+@if(session('error'))
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    Swal.fire({
+
+        icon: 'error',
+
+        title: 'Gagal',
+
+        text: @json(session('error')),
+
+        confirmButtonColor: '#dc2626',
+
+    });
+
+});
+</script>
+@endif
+
+@if(session('warning'))
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    Swal.fire({
+
+        icon: 'warning',
+
+        title: 'Perhatian',
+
+        text: @json(session('warning')),
+
+        confirmButtonColor: '#f59e0b',
+
+    });
+
+});
+</script>
+@endif
+
 </body>
+
 </html>

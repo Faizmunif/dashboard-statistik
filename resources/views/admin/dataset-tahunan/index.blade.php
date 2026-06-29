@@ -6,6 +6,14 @@
         Data Tahunan
     </h2>
 
+    @if(session('success'))
+        <div
+            class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded"
+        >
+            {{ session('success') }}
+        </div>
+    @endif
+
     <table class="w-full border">
 
         <thead class="bg-gray-100">
@@ -55,11 +63,40 @@
                         {{ $item->datasetIsis->count() }}
                     </td>
                     <td class="border p-3">
-                        <a
-                            href="{{ route('admin.dataset-tahunan.download', $item) }}"
-                            class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
-                            Download 
-                        </a>
+
+                        <div class="flex gap-2">
+
+                            <a
+                                href="{{ route('admin.dataset-tahunan.download', $item) }}"
+                                class="bg-blue-500 text-white px-3 py-2 rounded hover:bg-blue-600"
+                            >
+                                Download
+                            </a>
+
+                            <a
+                                href="{{ route('admin.dataset-tahunan.show', $item) }}"
+                                class="bg-green-500 text-white px-3 py-2 rounded hover:bg-green-600">
+                                Detail
+                            </a>
+
+                            <form
+                                action="{{ route('admin.dataset-tahunan.destroy', $item) }}"
+                                method="POST"
+                                onsubmit="return confirm('Yakin ingin menghapus dataset ini?')"
+                            >
+                                @csrf
+                                @method('DELETE')
+
+                                <button
+                                    type="submit"
+                                    class="bg-red-500 text-white px-3 py-2 rounded hover:bg-red-600"
+                                >
+                                    Hapus
+                                </button>
+                            </form>
+
+                        </div>
+
                     </td>
                 </tr>
 
@@ -81,6 +118,7 @@
         </tbody>
 
     </table>
+
 
 </div>
 

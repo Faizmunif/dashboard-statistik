@@ -10,8 +10,7 @@ use App\Models\DatasetTahunan;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use App\Models\DatasetIsi;
 use Illuminate\Support\Str;
-
-// use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Storage;
 // use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DatasetTahunanController extends Controller
@@ -90,11 +89,11 @@ class DatasetTahunanController extends Controller
 
         /*
         |--------------------------------------------------
-        | Tahun sudah ada?
+        | Cek dataset tahun yang sama
         |--------------------------------------------------
         */
 
-        $exists = DatasetTahunan::where(
+        $existing = DatasetTahunan::where(
             'dataset_template_id',
             $request->dataset_template_id
         )
@@ -102,9 +101,12 @@ class DatasetTahunanController extends Controller
             'tahun',
             $request->tahun
         )
-        ->exists();
+        ->first();
 
-        if ($exists) {
+        if (
+            $existing &&
+            $existing->status !== 'rejected'
+        ) {
 
             return back()
                 ->withInput()
@@ -112,6 +114,7 @@ class DatasetTahunanController extends Controller
                     'tahun' =>
                     'Data tahun tersebut sudah pernah diupload.'
                 ]);
+
         }
 
         /*
@@ -187,26 +190,89 @@ class DatasetTahunanController extends Controller
         }
         /*
         |--------------------------------------------------
-        | Simpan dataset tahunan
+        | Simpan / Update Dataset Tahunan
         |--------------------------------------------------
         */
 
-        $datasetTahunan = DatasetTahunan::create([
-            'dataset_template_id' =>
-                $request->dataset_template_id,
+        if (
+            $existing &&
+            $existing->status === 'rejected'
+        ) {
 
-            'uploaded_by' =>
-                Auth::id(),
+            /*
+            |------------------------------------------
+            | Hapus seluruh isi dataset lama
+            |------------------------------------------
+            */
 
-            'tahun' =>
-                $request->tahun,
+            $existing->datasetIsis()->delete();
 
-            'file_excel_path' =>
-                $path,
+            /*
+            |------------------------------------------
+            | Hapus file excel lama
+            |------------------------------------------
+            */
 
-            'status' =>
-                'pending',
-        ]);
+            if (
+                $existing->file_excel_path &&
+                Storage::disk('public')->exists(
+                    $existing->file_excel_path
+                )
+            ) {
+
+                Storage::disk('public')->delete(
+                    $existing->file_excel_path
+                );
+
+            }
+            /*
+            |------------------------------------------
+            | Update dataset
+            |------------------------------------------
+            */
+
+            $existing->update([
+
+                'uploaded_by' => Auth::id(),
+
+                'file_excel_path' => $path,
+
+                'status' => 'pending',
+
+                'catatan_reviewer' => null,
+
+                'reviewed_by' => null,
+
+                'reviewed_at' => null,
+
+                'published_at' => null,
+
+            ]);
+
+            $datasetTahunan = $existing;
+
+        } else {
+
+            $datasetTahunan = DatasetTahunan::create([
+
+                'dataset_template_id' =>
+                    $request->dataset_template_id,
+
+                'uploaded_by' =>
+                    Auth::id(),
+
+                'tahun' =>
+                    $request->tahun,
+
+                'file_excel_path' =>
+                    $path,
+
+                'status' =>
+                    'pending',
+
+            ]);
+
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -285,6 +351,52 @@ class DatasetTahunanController extends Controller
         return response()->download(
             $path,
             $fileName
+        );
+    }
+
+    public function destroy(DatasetTahunan $datasetTahunan)
+    {
+        // hapus file excel
+        if (
+            $datasetTahunan->file_excel_path &&
+            Storage::disk('public')->exists(
+                $datasetTahunan->file_excel_path
+            )
+        ) {
+            Storage::disk('public')->delete(
+                $datasetTahunan->file_excel_path
+            );
+        }
+
+        // hapus isi dataset
+        $datasetTahunan
+            ->datasetIsis()
+            ->delete();
+
+        // hapus dataset utama
+        $datasetTahunan->delete();
+
+        return redirect()
+            ->route('admin.dataset-tahunan.index')
+            ->with(
+                'success',
+                'Dataset berhasil dihapus.'
+            );
+    }
+
+    public function show(
+        DatasetTahunan $datasetTahunan
+    )
+    {
+        $datasetTahunan->load([
+            'template',
+            'datasetIsis',
+            'reviewer',
+        ]);
+
+        return view(
+            'admin.dataset-tahunan.show',
+            compact('datasetTahunan')
         );
     }
 }

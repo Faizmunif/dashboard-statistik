@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('chart_configs', function (Blueprint $table) {
+
             $table->id();
 
             $table->foreignId('dataset_template_id')
@@ -23,21 +24,25 @@ return new class extends Migration
                 'line',
                 'pie',
                 'area',
-                'doughnut'
+                'doughnut',
             ]);
 
             $table->enum('position', [
                 'left',
-                'right'
+                'right',
             ]);
-
-            $table->string('sumbu_x');
-            
-            $table->string('sumbu_y')->nullable();
 
             $table->string('judul_chart');
 
+            $table->string('sumbu_x');
+
+            $table->json('sumbu_y')->nullable();
+
+            $table->boolean('is_active')
+                ->default(true);
+
             $table->timestamps();
+
         });
     }
 

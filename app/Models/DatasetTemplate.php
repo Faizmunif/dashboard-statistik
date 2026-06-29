@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 // use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\ChartConfig;
 
 class DatasetTemplate extends Model
 {
@@ -40,6 +41,9 @@ class DatasetTemplate extends Model
 
     public function chartConfigs()
     {
-        return $this->hasMany(ChartConfig::class);
+        return $this->hasMany(
+            ChartConfig::class,
+            'dataset_template_id'
+        );
     }
 }
